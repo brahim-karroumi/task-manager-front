@@ -11,6 +11,7 @@ const Home = () => {
     <div>
       wiame
       hello i am brahim
+    geeks 
       <Button onClick={handleLogout}>Logout</Button>
     </div>
   );
