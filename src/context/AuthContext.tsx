@@ -13,16 +13,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const response = await api.get("/auth/me");
       if (response.status === 200) {
-        toast.success("Current user fetched successfully");
         return response.data;
       } else {
-        toast.error("Failed to get current user");
         navigate("/login");
         return null;
       }
     } catch (error) {
       console.log(error);
-      toast.error("Failed to get current user");
       navigate("/login");
     }
   };
