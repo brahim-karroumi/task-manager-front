@@ -10,6 +10,7 @@ const Home = () => {
   return (
     <div>
       wiame
+    geeks 
       <Button onClick={handleLogout}>Logout</Button>
     </div>
   );
