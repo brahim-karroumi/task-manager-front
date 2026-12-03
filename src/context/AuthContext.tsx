@@ -46,7 +46,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         password,
       });
       if (response.status === 201) {
-        toast.success("Account created successfully");
         navigate("/login");
       } else {
         toast.error("Failed to create account");
@@ -60,7 +59,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const response = await api.post("/auth/login", { email, password });
       if (response.status === 200) {
-        toast.success("Login successful");
         navigate("/");
       } else {
         toast.error("Login failed");
