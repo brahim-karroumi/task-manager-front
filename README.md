@@ -1,75 +1,45 @@
-# React + TypeScript + Vite
+# Task Manager frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, TypeScript, Vite, and Mantine with cookie-based authentication and separate user/admin workspaces.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use a Node version supported by both Vite and ESLint: Node 22.13+ within the 22.x series, or Node 24+ (Node 20.19.x is also supported by these installed tools). Node 18 is unsupported.
 
-## React Compiler
+1. Install dependencies with `npm install`.
+2. Create `.env.local` using `.env.example` if you do not already have API configuration.
+3. Set `VITE_API_URL` to the backend origin, for example `http://localhost:3006`, without `/api`.
+4. Start your backend and set its `CORS_ORIGIN` to the exact frontend origin printed by Vite.
+5. Run `npm run dev`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+An existing `.env` with `VITE_API_URL` also works. Without a value, requests use `/api` on the frontend origin, which requires an API reverse proxy. Never put backend secrets in Vite environment variables.
 
-## Expanding the ESLint configuration
+## Authentication
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `POST /api/auth/register`: names, email, password; registration returns to sign-in.
+- `POST /api/auth/login`: email and password; returns `{ user }` and sets the HTTP-only cookie.
+- `GET /api/auth/me`: returns `{ user: { id, firstName, lastName, email, role } }` or 401.
+- `POST /api/auth/logout`: clears the cookie.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+The Axios client sends credentials; the app never stores tokens in browser storage. The provider restores the session on startup and rechecks it when the tab regains focus. Network/server failures show a retry screen instead of being treated as a successful session check or bad credentials. A 401 from a protected API clears frontend authentication.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Users land at `/app/tasks`; admins land at `/admin`. Guards preserve permitted return URLs and reject external return destinations. Admins can also open their personal workspace. Backend authorization is still required for every protected endpoint.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Tasks and user-management screens are placeholders for the next implementation stage; no task or user data is fabricated.
 
+## Structure
+
+- `src/features/auth`: API contract, session state, forms, validation, and redirect policy.
+- `src/app/routes`: public, authenticated, and admin route groups.
+- `src/layouts`: authentication, user, and admin layouts.
+- `src/shared`: API client and shared presentation components.
+
+## Verification
+
+```sh
+npm test
+npm run lint
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Tests cover API payloads, credential handling, malformed session responses, role-based redirects, external return URL rejection, and password validation including UTF-8 byte limits. Browser verification should also cover registration, login failures, both roles, page refresh, session expiry, retry, and logout against a running backend.
